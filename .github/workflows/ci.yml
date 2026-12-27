@@ -65,6 +65,10 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: dashboard/package-lock.json
-      - run: npm ci
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install, build, start and stop with the launcher
+        run: python -m tests.dashboard_smoke
+        working-directory: .
       - run: npm run lint
-      - run: npm run build

@@ -4,6 +4,10 @@ This guide is for the developer wiring the **Alpha Forge dashboard** up to
 Cloudflare. Read it top to bottom — it explains *why* the approach is what it is,
 then gives copy-paste steps.
 
+> **Just want a temporary public link?** Run `python start_dashboard.py --share` from
+> the project folder. It works on Windows, macOS and Linux and sets a password for you.
+> The rest of this guide covers a permanent address; its always-on scripts are for macOS.
+
 ## TL;DR
 
 Run the dashboard as a normal Node server on the machine that has `results.db`,

@@ -230,6 +230,7 @@ shallow: every speculative rung costs a daily request + a pacing wait.
 - Offline template cycle:     `python bot.py cycle --offline`
 - Isolated codegen cycle:     `python bot.py cycle --use-codegen --symbols SPY QQQ`
 - Full pipeline launcher:     `python start_loop.py` (any OS; `start-loop.sh` wraps it)
+- Dashboard:                  `python start_dashboard.py` (any OS; `--share` = public link)
 - Sandbox image:              `python deploy/build_sandbox_image.py`
 - ML bot: `python -m mlbot.bot --symbol ES=F --no-tune`
 

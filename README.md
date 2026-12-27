@@ -182,20 +182,29 @@ It runs until you press Ctrl-C. To let it finish the current cycle first, run
 ## Dashboard
 
 The dashboard is a read-only website that runs on your computer and shows live
-progress, every strategy, and the reason each one was rejected. It needs
-[Node.js 22 or newer](https://nodejs.org/).
+progress, every strategy, and the reason each one was rejected. Install
+[Node.js 22 or newer](https://nodejs.org/), then run this from the project folder:
 
 ```bash
-cd dashboard
-npm ci
-npm run dev
+python start_dashboard.py
 ```
 
-Open <http://localhost:3000>. It reads `results.db` from the project folder and
-stays empty until you have run something.
+The first run installs and builds the dashboard, which takes a minute or two. It then
+opens in your browser at <http://localhost:3000>. It reads `results.db` from the
+project folder and stays empty until you have run something, such as the offline test
+in [Quick start](#quick-start). Press Ctrl-C to stop it.
 
-Before putting it on the internet, set a username and password as described in
-[`dashboard/README.md`](dashboard/README.md).
+To show it to someone else, install
+[cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)
+and add `--share`:
+
+```bash
+python start_dashboard.py --share
+```
+
+This prints a temporary public link with a username and password. The link works
+while the command is running and changes each time. For a permanent address, see
+[`dashboard/DEPLOY_CLOUDFLARE.md`](dashboard/DEPLOY_CLOUDFLARE.md).
 
 ## Command reference
 
@@ -205,6 +214,7 @@ Before putting it on the internet, set a username and password as described in
 | `python bot.py cycle --symbols SPY QQQ` | Test built-in templates on real prices |
 | `python bot.py learn` | Find articles and test them with safe templates, with no AI-written code |
 | `python start_loop.py` | Run the full AI pipeline continuously |
+| `python start_dashboard.py` | Open the dashboard (`--share` adds a public link) |
 | `python bot.py select --limit 20` | Show the current shortlist |
 | `python bot.py gates` | Show how many strategies passed each check |
 | `python bot.py robustness --run-id 123` | Re-run the robustness analysis for one result |
@@ -226,7 +236,7 @@ documented in [`.env.example`](.env.example).
 
 | Path | Purpose |
 |---|---|
-| `bot.py`, `start_loop.py` | Command line and pipeline launcher |
+| `bot.py`, `start_loop.py`, `start_dashboard.py` | Command line, pipeline launcher and dashboard launcher |
 | `orchestrator.py`, `run_loop.py` | Schedule the two parallel workflows |
 | `web_search.py`, `article_search.py`, `article_quality.py` | Find and filter articles |
 | `research_agent.py`, `llm.py`, `ratelimit.py` | Gemini calls, model fallback and quotas |
@@ -249,6 +259,7 @@ To run TradeLab on a Linux server, start from
 | "sandbox image not found" | Run `python deploy/build_sandbox_image.py` |
 | The sandbox cannot open its files (Linux with Docker) | Set `SANDBOX_TMPDIR` in `.env` to a folder Docker can access |
 | The loop finds no articles | Check `TAVILY_API_KEY`. Searches are capped at 33 per day (`TAVILY_DAILY_CAP`) |
+| The dashboard is empty | It needs a `results.db` in the project folder. Run a test first, or pass `--db path/to/results.db` |
 | Gemini 429 errors | The free quota is used up. TradeLab tries other models; daily quotas reset at midnight Pacific |
 
 ## Contributing

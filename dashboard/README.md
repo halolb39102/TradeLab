@@ -6,6 +6,15 @@ order-submission UI.
 
 ## Run
 
+From the project folder, on Windows, macOS or Linux:
+
+```bash
+python start_dashboard.py
+```
+
+This installs, builds and serves the dashboard, and rebuilds it when its source
+changes. To work on the dashboard itself with live reload, use the dev server:
+
 ```bash
 cd dashboard
 npm ci
