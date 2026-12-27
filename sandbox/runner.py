@@ -214,8 +214,19 @@ def _builtin_docker_command(
     # docker accepts a raw byte count for --memory; pin swap to the same value so
     # the limit cannot be sidestepped by swapping.
     mem = str(int(mem_bytes))
+    # With native Linux Docker, bind mounts keep host ownership, and the temp dirs
+    # are private to the host user, so the image's own user could not read them.
+    # Run as the host user there. Never as root: open the runner dir up instead.
+    # Docker VMs (macOS, Windows) translate ownership themselves.
+    user: list[str] = []
+    if sys.platform.startswith("linux"):
+        if os.getuid() != 0:
+            user = ["--user", f"{os.getuid()}:{os.getgid()}"]
+        else:
+            os.chmod(work_source, 0o755)
     cmd = [
         executable, "run", "--rm",
+        *user,
         "--network", "none",
         "--read-only",
         "--tmpfs", "/tmp:rw,nosuid,nodev,size=512m",

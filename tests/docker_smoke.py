@@ -15,6 +15,7 @@ def main() -> None:
     assert ok, message
     # A home-based dir is visible to Docker setups that run inside a VM.
     with tempfile.TemporaryDirectory(dir=os.path.expanduser("~")) as folder:
+        tempfile.tempdir = folder  # the runner's work dir must be visible too
         data_path = write_ohlcv(folder)
         valid = run_strategy(VALID_SMA, data_path, timeout=120)
         assert "error" not in valid, valid
