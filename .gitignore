@@ -1,0 +1,26 @@
+__pycache__/
+*.pyc
+.data_cache/
+.venv/
+venv/
+*.joblib
+.env
+.DS_Store
+
+# research-system runtime artifacts
+logs/
+loop.out
+loop.out.*
+results.db
+results.db-*
+results.xlsx
+results.csv
+research_corpus/
+strategy_ideas/
+/strategies/
+mlbot/cache/
+GEMINI_ASSUMPTIONS.md
+*.tgz
+.claude/
+.pytest_cache/
+dashboard/dashboard.out

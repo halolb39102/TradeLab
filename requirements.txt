@@ -1,0 +1,59 @@
+# Combined: self-improving research system (template + LLM-codegen builders)
+# AND the namespaced futures ML bot (mlbot/).
+#
+# IMPORTANT: the codegen sandbox uses backtesting.py (>=0.6) and the ML bot uses
+# scikit-learn; both run on the modern numpy>=2 / pandas>=2 stack. The original
+# `pandas-ta` (which forced numpy<2 via `from numpy import NaN`) was removed from
+# PyPI; its maintained replacement `pandas-ta-classic` *requires* numpy>=2 and
+# pandas>=2, so the whole stack is pinned to numpy 2.x here.
+
+# ---- Core ------------------------------------------------------------------
+numpy>=2.0,<3
+pandas>=2.0,<3
+python-dotenv>=1.0      # main's .env loading (llm.py also has a tiny fallback)
+tzdata>=2024.1          # zoneinfo database (Windows and slim containers ship none)
+pyyaml>=6.0             # mlbot config.yaml
+
+# ---- Data ------------------------------------------------------------------
+yfinance>=0.2           # stocks/ETFs/futures OHLCV
+ccxt>=4.0              # crypto OHLCV (free)
+pyarrow>=12.0           # parquet temp slices for the sandbox
+# ccxt pulls cryptography transitively. The newest cryptography releases ship
+# only universal2 wheels that the macOS x86_64 (10.9) framework Python can't use
+# (they'd need a Rust/OpenSSL source build). That cap is macOS-only -- Linux has
+# manylinux wheels for every version, so it stays unconstrained there.
+cryptography>=2.6.1,<45 ; sys_platform == "darwin"
+cryptography>=2.6.1     ; sys_platform != "darwin"
+
+# ---- Backtesting (codegen builder) + ML bot --------------------------------
+backtesting>=0.6.0      # sandboxed Strategy_impl backtests (numpy-2 compatible)
+scikit-learn>=1.2       # mlbot model
+scipy>=1.9              # mlbot
+optuna>=3.0             # optional: mlbot tuning (RandomizedSearch fallback)
+# Original `pandas-ta` (twopirllc) was removed from PyPI/GitHub. The maintained
+# drop-in fork `pandas-ta-classic` replaces it; the sandbox aliases it to the
+# `pandas_ta` import name so existing/LLM-written strategies keep working.
+pandas-ta-classic>=0.6  # optional indicators in codegen strategies
+
+# ---- LLM agents (Gemini only) ----------------------------------------------
+google-genai>=1.0       # Research + codegen builder
+
+# ---- Research fetch --------------------------------------------------------
+requests>=2.28
+beautifulsoup4>=4.12    # main's source_scanner
+trafilatura>=1.6        # optional clean article-text extraction
+aiohttp>=3.9            # parallel async article fetching (sequential fallback if absent)
+certifi                 # pinned CA bundle for aiohttp article fetches (macOS python.org builds ship no system trust store)
+
+# ---- Parallelism -----------------------------------------------------------
+psutil>=5.9             # memory guard before fanning out backtests; process checks on Windows
+
+# ---- Storage / export ------------------------------------------------------
+openpyxl>=3.1           # results.xlsx (csv fallback if absent)
+gspread>=6.0            # optional: per-workflow Google Sheets winner export (gsheets.py)
+
+# ---- Scheduling ------------------------------------------------------------
+apscheduler>=3.10       # loop scheduling
+
+# ---- Dev -------------------------------------------------------------------
+pytest>=7.0

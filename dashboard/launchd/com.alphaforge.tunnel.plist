@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Cloudflare named tunnel as a login-persistent launchd service. Proxies your
+  public hostname (https://dash.yourdomain.com) to the dashboard on
+  localhost:3000. Requires scripts/setup-public-dashboard.sh to have run first
+  (browser login + ~/.cloudflared/config.yml). Auto-starts on login, restarts
+  on crash. On a real Cloudflare zone the edge streams SSE, so updates are
+  instant.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.alphaforge.tunnel</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <!-- Off-Desktop wrapper (see the dashboard plist). The tunnel itself only
+         talks to localhost + ~/.cloudflared, so it needs no Desktop access. -->
+    <string>__HOME__/Library/Application Support/alphaforge/bin/tunnel-service.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>TUNNEL_NAME</key>
+    <string>alpha-forge</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <!-- Restart on a crash, but not on the wrapper's clean exit when
+       ~/.cloudflared/config.yml is missing (that used to crash-loop). -->
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+  <!-- Logs off the TCC-protected Desktop; see the dashboard plist for why. -->
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/alphaforge/tunnel.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/alphaforge/tunnel.log</string>
+</dict>
+</plist>

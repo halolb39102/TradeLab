@@ -1,0 +1,25 @@
+# Named Cloudflare Tunnel config template for the Alpha Forge dashboard.
+#
+# Use this for a STABLE custom hostname (e.g. https://dash.yourdomain.com) instead
+# of the random *.trycloudflare.com URL the quick tunnel gives you. The tunnel
+# proxies your Cloudflare domain to the dashboard running on this MacBook, so the
+# public site pulls live data straight from localhost.
+#
+# One-time setup (domain already on Cloudflare):
+#   cloudflared tunnel login
+#   cloudflared tunnel create alpha-forge          # prints a <TUNNEL_UUID> + creds json
+#   cloudflared tunnel route dns alpha-forge dash.yourdomain.com
+#   cp dashboard/cloudflared.config.example.yml ~/.cloudflared/config.yml
+#   # edit the UUID, credentials-file path, and hostname below
+#   cloudflared tunnel run alpha-forge             # or: TUNNEL_NAME=alpha-forge ./scripts/cloudflare-tunnel.sh
+#
+# Keep the dashboard itself running on localhost:3000 (./scripts/run-dashboard.sh).
+
+tunnel: REPLACE_WITH_TUNNEL_UUID
+credentials-file: /Users/YOU/.cloudflared/REPLACE_WITH_TUNNEL_UUID.json
+
+ingress:
+  - hostname: dash.yourdomain.com
+    service: http://localhost:3000
+  # Required catch-all: anything not matched above returns 404.
+  - service: http_status:404

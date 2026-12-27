@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  FREE, no-domain public dashboard: a Cloudflare quick tunnel whose current URL
+  is relayed into Workers KV, fronted by a stable https://<name>.workers.dev
+  Worker (cloudflare-worker/worker.js). Auto-starts on login; on crash launchd
+  restarts it, which re-captures + re-publishes the new tunnel URL so the public
+  workers.dev link keeps working.
+
+  This is the ALTERNATIVE to com.alphaforge.tunnel (the named-tunnel path that
+  needs your own domain). Load ONE of the two, not both. Requires
+  scripts/setup-worker-tunnel.sh to have run first (writes the off-repo
+  worker-tunnel.env with the Cloudflare API token + KV namespace id).
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.alphaforge.tunnel-relay</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__HOME__/Library/Application Support/alphaforge/bin/tunnel-relay-service.sh</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <!-- launchd throttles restarts to >=10s apart; keep tunnel flaps sane. -->
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/alphaforge/tunnel-relay.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/alphaforge/tunnel-relay.log</string>
+</dict>
+</plist>

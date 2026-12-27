@@ -1,0 +1,33 @@
+[Unit]
+Description=Trading strategy research loop (Workflow A/B, Builders 1-4)
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=simple
+# Change opc and /home/opc if your Oracle image uses another account.
+User=opc
+Group=opc
+WorkingDirectory=/home/opc/tradingbot
+EnvironmentFile=/home/opc/tradingbot/.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/opc/tradingbot/.venv/bin/python -u bot.py loop --use-codegen --model gemini-3.8-flash --symbols SPY QQQ IWM TLT GLD ES=F NQ=F BTC/USDT ETH/USDT --period 7y --max-pages-per-source 2 --max-sources-per-cycle 1 --max-docs 8 --max-trials 12 --assets-per-strategy 0 --minutes 1
+
+# `loop` is already persistent. Restart only after a crash; Restart=always on a
+# one-shot `learn`/`cycle` command is what causes the repeating cloud output.
+Restart=on-failure
+RestartSec=30
+TimeoutStopSec=90
+KillSignal=SIGTERM
+
+# Basic service hardening. LLM strategy code still requires a tested
+# SANDBOX_CMD in .env; do not remove that separate child-process boundary.
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/opc/tradingbot /tmp
+
+[Install]
+WantedBy=multi-user.target

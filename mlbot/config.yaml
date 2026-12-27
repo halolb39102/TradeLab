@@ -1,0 +1,123 @@
+# config.yaml
+# =============================================================================
+# Trading universe + futures specs (for the ML bot) AND the self-improving
+# research system's settings (sources / tickers / splits / iters / gates).
+#
+# Mirrored by Python constants in `data/loader.py` (UNIVERSE / CONTRACT_SPECS).
+# `data.load_config()` prefers this YAML when PyYAML is installed and silently
+# falls back to those constants otherwise, so the pipeline runs with no dep.
+# =============================================================================
+
+# --- Self-improving research system -----------------------------------------
+# Symbols every candidate strategy is trained (IS) and scored (OOS) on. Spanning
+# asset classes keeps strategies honest -- they must work on more than one market.
+tickers: [SPY, QQQ, IWM, GLD, "ES=F", BTC-USD]
+
+# THE 3-WAY SPLIT. IS = tune here; OOS = the fitness signal; holdout = touched
+# once at the end for the selected winner only. (is + oos + holdout = 1.0)
+split:
+  is_frac: 0.5
+  oos_frac: 0.3        # holdout = 1 - 0.5 - 0.3 = 0.2
+
+builder:
+  max_iters: 8         # codegen + up to N reflect/rewrite rounds per strategy
+
+# Accept/selection gates (see selection/selector.py). A rewrite is adopted only
+# if OOS improves AND IS-OOS degradation < degradation_max AND oos_trades >= min.
+selection:
+  max_dd_pct: -25.0    # OOS max drawdown must be shallower than this
+  min_trades: 30       # OOS sample-size gate
+  degradation_max: 0.75
+
+# Research sources (concept pointers; the agent fetches+extracts clean text).
+research:
+  sources:
+    - {name: Quantpedia,   url: "https://quantpedia.com/strategies/"}
+    - {name: AlphaArchitect, url: "https://alphaarchitect.com/blog/"}
+    - {name: arXiv-qfin,   url: "https://arxiv.org/list/q-fin.TR/recent"}
+    - {name: awesome-systematic-trading,
+       url: "https://github.com/paperswithbacktest/awesome-systematic-trading"}
+
+# --- Trading universe + futures contract specs (shared) ---------------------
+
+universe:
+  # --- ETFs: broad-market, sector, and asset-class proxies (12) --------------
+  etfs:
+    - SPY    # S&P 500
+    - QQQ    # Nasdaq 100
+    - IWM    # Russell 2000
+    - TLT    # 20+yr Treasuries
+    - AGG    # US aggregate bonds
+    - GLD    # Gold
+    - USO    # Crude oil
+    - EEM    # Emerging markets
+    - XLF    # Financials
+    - XLK    # Technology
+    - XLE    # Energy
+    - XLV    # Health care
+
+  # --- Stocks: fixed, pre-run liquid large-caps, 5 per GICS sector (50) -------
+  # Grouped by sector for readability; `data.stock_symbols()` flattens them.
+  stocks:
+    information_technology: [AAPL, MSFT, NVDA, AVGO, ORCL]
+    health_care: [UNH, JNJ, LLY, ABBV, MRK]
+    financials: [JPM, BAC, WFC, GS, MS]
+    consumer_discretionary: [AMZN, TSLA, HD, MCD, NKE]
+    communication_services: [GOOGL, META, NFLX, DIS, TMUS]
+    consumer_staples: [PG, KO, PEP, COST, WMT]
+    energy: [XOM, CVX, COP, SLB, EOG]
+    industrials: [CAT, HON, UNP, BA, GE]
+    utilities: [NEE, DUK, SO, D, AEP]
+    materials: [LIN, SHW, FCX, NEM, APD]
+
+  # --- Crypto: BTC/ETH + 6 majors with 3+ yr history (8) ---------------------
+  # NOTE: ccxt is the intended live source for crypto, but it is not a
+  # dependency of this offline-friendly repo. We use yfinance's `-USD` symbols,
+  # which `data.load_ohlcv()` already handles (with synthetic fallback offline).
+  crypto:
+    - BTC-USD
+    - ETH-USD
+    - SOL-USD
+    - XRP-USD
+    - ADA-USD
+    - DOGE-USD
+    - LTC-USD
+    - BCH-USD
+
+  # --- Futures: yfinance continuous contracts (10) ---------------------------
+  # Fetched with period="10y", interval="1d" via data.load_ohlcv().
+  futures:
+    - ES=F   # E-mini S&P 500
+    - NQ=F   # E-mini Nasdaq 100
+    - GC=F   # Gold
+    - CL=F   # WTI Crude Oil
+    - NG=F   # Natural Gas
+    - ZN=F   # 10-Year T-Note
+    - ZB=F   # 30-Year T-Bond
+    - 6E=F   # Euro FX
+    - ZC=F   # Corn
+    - SI=F   # Silver
+
+# =============================================================================
+# Futures contract economics.
+#
+#   point_value : USD profit/loss per 1.00 move in the quoted price, per 1
+#                 contract.  (PnL = (exit - entry) * point_value * contracts)
+#   tick_size   : minimum price increment of the quoted price.
+#   margin      : approximate initial margin (USD) required per contract.
+#
+# WARNING: point_value/tick_size are contract specs (stable); `margin` is an
+# *illustrative* exchange figure that changes frequently. Verify against the
+# CME/exchange before any live or capital-sizing use.
+# =============================================================================
+contract_specs:
+  "ES=F": { point_value: 50,     tick_size: 0.25,    margin: 13200 }
+  "NQ=F": { point_value: 20,     tick_size: 0.25,    margin: 17600 }
+  "GC=F": { point_value: 100,    tick_size: 0.10,    margin: 11000 }
+  "CL=F": { point_value: 1000,   tick_size: 0.01,    margin: 6000 }
+  "NG=F": { point_value: 10000,  tick_size: 0.001,   margin: 3500 }
+  "ZN=F": { point_value: 1000,   tick_size: 0.015625, margin: 2000 }
+  "ZB=F": { point_value: 1000,   tick_size: 0.03125, margin: 4500 }
+  "6E=F": { point_value: 125000, tick_size: 0.00005, margin: 2700 }
+  "ZC=F": { point_value: 50,     tick_size: 0.25,    margin: 2200 }
+  "SI=F": { point_value: 5000,   tick_size: 0.005,   margin: 11000 }

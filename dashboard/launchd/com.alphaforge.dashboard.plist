@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Alpha Forge dashboard as a login-persistent launchd service.
+  Serves the production Next.js build on localhost:3000, reading the live
+  results.db written by the research loop. Auto-starts on login, restarts on
+  crash. Install: copy to ~/Library/LaunchAgents/ then `launchctl load` it
+  (scripts/setup-public-dashboard.sh does this for you).
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.alphaforge.dashboard</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <!--
+      Wrapper lives OFF the Desktop: launchd-spawned bash cannot read scripts
+      under ~/Desktop (TCC "Operation not permitted"). install-services.sh copies
+      it here. The node process it launches still reads the repo on the Desktop,
+      which is why the node binary needs a one-time Full Disk Access grant.
+    -->
+    <string>__HOME__/Library/Application Support/alphaforge/bin/dashboard-service.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PORT</key>
+    <string>3000</string>
+    <key>NODE_ENV</key>
+    <string>production</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <!--
+    Logs go to ~/Library/Logs (NOT the repo's Desktop path): launchd opens these
+    files itself before spawning, and ~/Desktop is TCC-protected, so a log path
+    there fails the whole job with EX_CONFIG (78). WorkingDirectory is likewise
+    omitted so launchd needn't chdir into the protected Desktop; the wrapper cds
+    itself once running.
+  -->
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/alphaforge/dashboard.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/alphaforge/dashboard.log</string>
+</dict>
+</plist>

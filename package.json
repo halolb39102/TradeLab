@@ -1,0 +1,13 @@
+{
+  "name": "tradingbot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Root delegator: the web UI lives in dashboard/ (Next.js). These scripts proxy to it so npm commands work from the repo root.",
+  "scripts": {
+    "dev": "npm --prefix dashboard run dev",
+    "build": "npm --prefix dashboard run build",
+    "start": "npm --prefix dashboard run start",
+    "lint": "npm --prefix dashboard run lint",
+    "setup": "npm --prefix dashboard ci"
+  }
+}

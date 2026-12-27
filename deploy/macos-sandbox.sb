@@ -1,0 +1,48 @@
+(version 1)
+
+;; macOS Seatbelt profile for codegen LLM-strategy isolation.
+;;
+;; ⚠️  SAFETY LIMITATION: this profile blocks network + host-filesystem writes,
+;; but it does NOT block process spawning. It therefore does NOT contain the
+;; object-graph -> subprocess.Popen("/bin/sh") escape that
+;; tests/test_sandbox.py::test_objgraph_popen_escape_is_blocked guards against
+;; (a blanket `(deny process-exec*)` also blocks sandbox-exec from launching the
+;; interpreter, and an interpreter allowlist is fragile across Python builds).
+;; DO NOT use this as the sole isolation for untrusted codegen. The safe macOS
+;; backend is the container profile (SANDBOX_CMD=docker); on Linux use bwrap.
+;; This profile is retained only as a defense-in-depth layer / reference.
+;;
+;; Used via SANDBOX_CMD's generic-prefix form (sandbox/runner.py):
+;;     SANDBOX_CMD=sandbox-exec -f <abs path>/deploy/macos-sandbox.sb
+;;
+;; This is the macOS-native analog of the Linux `bwrap`/`firejail --net=none
+;; --private` profile: unlike bwrap it does NOT remap the filesystem, so the
+;; generic prefix (host python + host tempdir paths) keeps working. It enforces
+;; the two OS-level boundaries the in-process guards cannot fully guarantee:
+;;
+;;   1. no network (equivalent to firejail --net=none), and
+;;   2. no writes to the host filesystem outside ephemeral scratch space.
+;;
+;; The in-process runner guards (import denylist, process-creation lockdown,
+;; data-leak / look-ahead guard) stay active on top of this -- belt and braces.
+
+;; Baseline allow so CPython + numpy>=2 / pandas>=2 / backtesting>=0.6 start and
+;; import cleanly (dyld, system libs, the read-only venv, the data slice).
+(allow default)
+
+;; --- Network isolation: block all inbound/outbound/bind (no internet) ---
+;; The metrics/signal child runs a single backtest and never needs a socket;
+;; the orchestrator does all fan-out in the trusted parent process.
+(deny network*)
+
+;; --- Filesystem write isolation ---
+;; Deny every write, then re-allow only ephemeral scratch the scientific stack
+;; legitimately touches (TemporaryDirectory lives under /var/folders; HOME is
+;; pinned to /tmp by the runner; /dev for /dev/null & friends). LLM code can
+;; read but never persist to the operator's real files.
+(deny file-write*)
+(allow file-write*
+  (subpath "/private/tmp")
+  (subpath "/private/var/folders")
+  (subpath "/private/var/tmp")
+  (subpath "/dev"))

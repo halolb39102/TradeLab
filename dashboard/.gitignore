@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+
+# Local secrets (Alpaca keys, dashboard Basic Auth password, DB path).
+# Keep .env.local.example tracked; never commit the real .env.local.
+.env.local
+.env*.local
