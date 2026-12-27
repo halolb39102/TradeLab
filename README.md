@@ -15,6 +15,10 @@ and why each one stopped.
 > TradeLab is research and education software. It never places trades, and nothing
 > it reports is financial advice.
 
+[![TradeLab dashboard overview](docs/dashboard.png)](docs/demo.mp4)
+
+**[Watch the 35-second demo](docs/demo.mp4)**
+
 - [How it works](#how-it-works)
 - [Results so far](#results-so-far)
 - [Quick start](#quick-start) (no API keys needed)
